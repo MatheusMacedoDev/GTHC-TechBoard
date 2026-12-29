@@ -1,0 +1,77 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum Role {
+    RECRUITER
+    CANDIDATE
+}
+
+enum JobModel {
+    REMOTE
+    ON_PERSON
+    HYBRID
+}
+
+enum JobLevel {
+    VOLUNTEER
+    INTERN
+    JUNIOR
+    PLENO
+    SENIOR
+}
+
+enum JobStatus {
+    ACTIVE
+    PAUSED
+    CLOSED
+}
+
+model User {
+    id        Int        @id @default(autoincrement())
+    name      String
+    email     String     @unique
+    password  String
+    role      Role
+    createdAt DateTime   @default(now())
+    jobs      Job[]
+    savedJobs SavedJob[]
+}
+
+model Job {
+    id                  Int       @id @default(autoincrement())
+    recruiterUserId     Int
+    title               String
+    description         String
+    location            String
+    company             String
+    jobModel            JobModel
+    jobLevel            JobLevel
+    jobStatus           JobStatus @default(ACTIVE)
+    salary              String?
+    requirements        String[]
+    applicationEmail    String?
+    applicationLink     String?
+    applicationDeadline DateTime
+    publishedAt         DateTime  @default(now())
+
+    recruiter User       @relation(fields: [recruiterUserId], references: [id])
+    savedJobs SavedJob[]
+}
+
+model SavedJob {
+    id        Int     @id @default(autoincrement())
+    userId    Int
+    jobId     Int
+    quickNote String?
+
+    user User @relation(fields: [userId], references: [id])
+    job  Job  @relation(fields: [jobId], references: [id])
+
+    @@unique([userId, jobId])
+}
